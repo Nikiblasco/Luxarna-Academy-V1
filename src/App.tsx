@@ -64,7 +64,10 @@ const router = createBrowserRouter([
       },
     ],
   },
-])
+], {
+  // "/Luxarna-Academy-V1" on GitHub Pages, "" in development
+  basename: import.meta.env.BASE_URL.replace(/\/$/, ''),
+})
 
 export default function App() {
   const {
