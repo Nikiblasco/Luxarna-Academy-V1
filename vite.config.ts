@@ -5,8 +5,7 @@ import { VitePWA } from 'vite-plugin-pwa'
 
 // GitHub Pages serves the app from https://nikiblasco.github.io/Luxarna-Academy-V1/
 // The dev server stays at http://localhost:5173/
-const REPO_BASE = '/Luxarna-Academy-V1/'
-
+const REPO_BASE = '/'
 export default defineConfig(({ command }) => ({
   base: command === 'build' ? REPO_BASE : '/',
   plugins: [
