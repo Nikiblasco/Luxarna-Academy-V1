@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { Check, Info, Lightbulb, ShieldAlert, X } from 'lucide-react'
 import clsx from 'clsx'
 import type { Block } from '../../content/schema'
@@ -7,13 +7,26 @@ import { shuffle } from '../../lib/quiz'
 import { letteredOptions } from '../../lib/voice'
 import { useVoiceGuide } from '../../state/useVoiceGuide'
 import ReadAloudButton from './ReadAloudButton'
-import Branching from './Branching'
 import Order from './Order'
-import Spot from './Spot'
+
+// These draw characters and places, so they load only when a slide needs them
+const Branching = lazy(() => import('./Branching'))
+const Spot = lazy(() => import('./Spot'))
+const Picture = lazy(() => import('./Picture'))
 
 type BlockOf<T extends Block['type']> = Extract<Block, { type: T }>
 
 const focusRing = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-oxblood'
+
+function SceneLoading() {
+  return (
+    <div
+      role="status"
+      aria-label="Loading the situation"
+      className="aspect-[680/380] w-full animate-pulse rounded-2xl bg-mist/60"
+    />
+  )
+}
 
 export default function LessonBlock({ block }: { block: Block }) {
   switch (block.type) {
@@ -23,18 +36,34 @@ export default function LessonBlock({ block }: { block: Block }) {
       return <Callout block={block} />
     case 'checklist':
       return <Checklist block={block} />
+    case 'table':
+      return <Table block={block} />
+    case 'picture':
+      return (
+        <Suspense fallback={<SceneLoading />}>
+          <Picture block={block} />
+        </Suspense>
+      )
     case 'steps':
       return <Steps block={block} />
     case 'doDont':
       return <DoDont block={block} />
     case 'scenario':
       return <Scenario block={block} />
-          case 'branching':
-      return <Branching block={block} />
-          case 'order':
+    case 'branching':
+      return (
+        <Suspense fallback={<SceneLoading />}>
+          <Branching block={block} />
+        </Suspense>
+      )
+    case 'order':
       return <Order block={block} />
     case 'spot':
-      return <Spot block={block} />
+      return (
+        <Suspense fallback={<SceneLoading />}>
+          <Spot block={block} />
+        </Suspense>
+      )
     default: {
       // If a new block type is added to the schema, TypeScript errors here until it gets a design.
       const unhandled: never = block
@@ -82,6 +111,46 @@ function Checklist({ block }: { block: BlockOf<'checklist'> }) {
           </li>
         ))}
       </ul>
+    </section>
+  )
+}
+
+// ---------- Table ----------
+
+function Table({ block }: { block: BlockOf<'table'> }) {
+  return (
+    <section>
+      {block.title && <h2 className="font-display text-xl text-oxblood">{block.title}</h2>}
+      <div className={clsx('overflow-hidden rounded-2xl border border-mist', block.title && 'mt-3')}>
+        <table className="w-full border-collapse text-left">
+          <thead className="lacquer text-gold-light">
+            <tr>
+              {block.columns.map((column, ci) => (
+                <th key={column} scope="col" className={clsx('px-4 py-3 text-sm font-bold', ci === 0 && 'w-2/5')}>
+                  {column}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {block.rows.map((row) => (
+              <tr key={row.join('|')} className="border-t border-mist even:bg-porcelain">
+                {row.map((cell, ci) =>
+                  ci === 0 ? (
+                    <th key={ci} scope="row" className="px-4 py-3 align-top font-bold text-oxblood">
+                      {cell}
+                    </th>
+                  ) : (
+                    <td key={ci} className="px-4 py-3 align-top leading-relaxed">
+                      {cell}
+                    </td>
+                  ),
+                )}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </section>
   )
 }

@@ -16,6 +16,8 @@ const Slug = z
 const CastIdSchema = z.enum(Object.keys(CAST) as [CastId, ...CastId[]])
 const MoodSchema = z.enum(MOODS as [Mood, ...Mood[]])
 const PlaceSchema = z.enum(PLACE_IDS)
+/** Where a person stands in a 680 × 380 scene: x, y and size. Leave out to use the place's usual spot. */
+const PositionSchema = z.tuple([z.number(), z.number(), z.number().positive()])
 
 // ---------- Branching situations ----------
 
@@ -50,6 +52,31 @@ export const BlockSchema = z.discriminatedUnion('type', [
     tone: z.enum(['tip', 'important', 'safety']),
     title: Text.optional(),
     text: Text,
+  }),
+
+  /** A table, e.g. which amenities each room gets. The first column is the row's label. */
+  z.object({
+    type: z.literal('table'),
+    title: Text.optional(),
+    columns: z.array(Text).min(2).max(4),
+    rows: z.array(z.array(Text)).min(1),
+  }),
+
+  /** An illustrated moment with a short tip under it. "glow" makes the card shine gold. */
+  z.object({
+    type: z.literal('picture'),
+    title: Text.optional(),
+    text: Text.optional(),
+    glow: z.boolean().default(false),
+    scene: z.object({
+      place: PlaceSchema,
+      staff: CastIdSchema.optional(),
+      staffMood: MoodSchema.optional(),
+      staffAt: PositionSchema.optional(),
+      guest: CastIdSchema.optional(),
+      guestMood: MoodSchema.optional(),
+      guestAt: PositionSchema.optional(),
+    }),
   }),
 
   /** Things to have or check, in no particular order. */
@@ -180,6 +207,22 @@ export const ModuleSchema = z
 
         if (block.type === 'scenario' && block.options.filter((o) => o.correct).length !== 1) {
           ctx.addIssue({ code: 'custom', path, message: 'A scenario needs exactly one correct option' })
+        }
+
+        if (block.type === 'table') {
+          block.rows.forEach((row, ri) => {
+            if (row.length !== block.columns.length) {
+              ctx.addIssue({
+                code: 'custom',
+                path: [...path, 'rows', ri],
+                message: `Row ${ri + 1} has ${row.length} cells but the table has ${block.columns.length} columns`,
+              })
+            }
+          })
+        }
+
+        if (block.type === 'picture' && !block.scene.staff && !block.scene.guest) {
+          ctx.addIssue({ code: 'custom', path, message: 'A picture needs at least one person (staff or guest)' })
         }
 
         if (block.type === 'order' && duplicateIndexes(block.steps).length > 0) {

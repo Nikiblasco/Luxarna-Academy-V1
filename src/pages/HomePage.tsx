@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import HomeHeader from '../components/home/HomeHeader'
 import NextUpCard from '../components/home/NextUpCard'
+import InboxNotice from '../components/home/InboxNotice'
 import Corridor from '../components/home/Corridor'
 import YourFloor from '../components/home/YourFloor'
 import AllFloors from '../components/home/AllFloors'
 import WelcomeSplash from '../components/home/WelcomeSplash'
 import { ROLE_LABELS } from '../data/mockAcademy'
 import { welcomeMessage } from '../content/voiceGuide'
+import { useInbox } from '../lib/inbox'
 import { trackStatuses } from '../lib/progress'
 import { ROOM_STAGGER_MS } from '../lib/motion'
 import { hasBeenWelcomed, markWelcomed } from '../lib/session'
@@ -33,6 +35,7 @@ const CORRIDOR_DELAY = 500
 export default function HomePage() {
   const { learner } = useLearner()
   const { sayText } = useVoiceGuide()
+  const { unread } = useInbox()
   const [intro, setIntro] = useState<Intro>(initialIntro)
   // Keeps the welcome screen on top while it lifts away.
   const [splashShown, setSplashShown] = useState(intro === 'splash')
@@ -96,6 +99,7 @@ export default function HomePage() {
 
           <div className="mx-auto grid max-w-6xl gap-8 overflow-x-clip px-6 py-8 md:px-10 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
             <div className="space-y-8">
+              {unread > 0 && <InboxNotice count={unread} enterDelay={animate ? NEXT_UP_DELAY : undefined} />}
               {next && <NextUpCard module={next} enterDelay={animate ? NEXT_UP_DELAY : undefined} />}
               <Corridor
                 modules={core}

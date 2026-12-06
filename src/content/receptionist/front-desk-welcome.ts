@@ -2,7 +2,9 @@ import type { ModuleInput } from '../schema'
 
 /**
  * DRAFT written by Claude. Management to review.
- * CLIENT: booking system name, ID required at check-in, deposit rule, check-in and check-out times.
+ * Updated with management's changes: appearance and tidy reception, booking channels, house policies,
+ * invoices, ID, check-in 1 pm / check-out 11 am, Booking.com rates.
+ * CLIENT: the exact consequences of breaking the non-smoking, noise and refund policies.
  */
 export default {
   id: 'reception-welcome',
@@ -14,7 +16,7 @@ export default {
     {
       id: 'first-impressions',
       title: 'First impressions',
-      minutes: 3,
+      minutes: 4,
       blocks: [
         {
           type: 'text',
@@ -25,11 +27,37 @@ export default {
           title: 'Your desk, every shift',
           items: [
             'Desk clear, clean and tidy',
-            'Uniform neat and name badge on',
             "Today's arrivals and departures checked",
             'Rooms that are ready confirmed with housekeeping',
             'Pens, forms and room keys ready',
           ],
+        },
+        {
+          type: 'checklist',
+          title: 'Your appearance',
+          items: [
+            'Uniform clean, ironed and complete, with your name badge on',
+            'Hair neat and tidy, and nails short and clean',
+            'Shoes clean and polished',
+            'Simple jewellery and light perfume or cologne only',
+            'Fresh breath: no eating strong food just before your shift',
+          ],
+        },
+        {
+          type: 'checklist',
+          title: 'A tidy reception area',
+          items: [
+            'Floor swept and the entrance free of dirt and litter',
+            'Seats, cushions and the coffee table neat and wiped',
+            'No phones, food, drinks or personal bags on the desk',
+            'Bins emptied and plants healthy',
+            'Lights on and the air conditioning comfortable',
+          ],
+        },
+        {
+          type: 'callout',
+          tone: 'tip',
+          text: 'Walk to the entrance at the start of every shift and look at reception the way an arriving guest would. Fix anything you would not want them to see.',
         },
         {
           type: 'doDont',
@@ -49,36 +77,46 @@ export default {
     {
       id: 'check-in',
       title: 'Checking a guest in',
-      minutes: 4,
+      minutes: 5,
       blocks: [
         {
           type: 'steps',
           title: 'Check-in, step by step',
           steps: [
             'Greet the guest: "Good evening, welcome to Luxarna."',
-            'Ask for their name and find the reservation.',
+            'Ask for their name and find the reservation. Confirm whether it was booked through Booking.com, our website or WhatsApp.',
             'Confirm the room type, the dates and the rate.',
-            'Ask for the identification the hotel requires.',
-            'Take payment or a deposit, following hotel policy.',
+            'Ask for a valid ID and check it carefully.',
+            'Make the guest aware of our non-smoking, no-noise and refund policies, and what happens if they are broken.',
+            'Take payment, following hotel policy, then ask the guest if they would like an invoice.',
             'Explain the essentials: breakfast times, Wi-Fi, check-out time and how to reach reception.',
             'Hand over the key and offer help with luggage.',
             'Wish them a pleasant stay.',
           ],
         },
         {
+          type: 'checklist',
+          title: 'Remember at every check-in',
+          items: [
+            "ID is required for every guest: a driver's licence, voter's card, international passport or another valid ID. Always check it matches the guest",
+            'Check-in time is 1:00 pm and check-out time is always 11:00 am',
+            'Booking.com rates are higher, so always confirm the rate with management',
+          ],
+        },
+        {
           type: 'callout',
-          tone: 'important',
-          title: 'For management to complete',
-          text: 'Which booking system we use, which ID is required at check-in, the deposit rule, and the official check-in and check-out times.',
+          tone: 'tip',
+          title: 'Reminder',
+          text: 'Never hand over a key before you have seen and checked the guest\'s ID. Look at the photo, then at the guest, and check the name matches the booking.',
         },
         {
           type: 'scenario',
           situation:
-            'A guest arrives at 10 in the morning. Their room will not be ready until 2 in the afternoon. They have travelled overnight and look tired.',
+            'A guest arrives at 10 in the morning. Check-in is at 1 in the afternoon and their room is not ready yet. They have travelled overnight and look tired.',
           question: 'What do you do?',
           options: [
             {
-              text: 'Ask them to come back at 2.',
+              text: 'Ask them to come back at 1.',
               correct: false,
               feedback: 'Correct about the time, but it leaves a tired guest with nowhere to go.',
             },
@@ -141,6 +179,42 @@ export default {
       ],
       correctIndex: 1,
       explanation: 'The guest comes first. The email can wait.',
+    },
+    {
+      id: 'guest-id',
+      prompt: 'Which guests must show a valid ID at check-in?',
+      options: [
+        'Only foreign guests',
+        'Only guests who booked on Booking.com',
+        'Every guest',
+        'Only guests who pay in cash',
+      ],
+      correctIndex: 2,
+      explanation: "ID is required for every guest, and you always check it matches the person in front of you.",
+    },
+    {
+      id: 'check-times',
+      prompt: 'What are Luxarna\'s check-in and check-out times?',
+      options: [
+        'Check-in 12:00 pm, check-out 12:00 pm',
+        'Check-in 1:00 pm, check-out 11:00 am',
+        'Check-in 2:00 pm, check-out 10:00 am',
+        'Any time the guest likes',
+      ],
+      correctIndex: 1,
+      explanation: 'Check-in is at 1:00 pm and check-out is always at 11:00 am.',
+    },
+    {
+      id: 'booking-com',
+      prompt: 'A guest booked through Booking.com. What must you do about the rate?',
+      options: [
+        'Charge the website rate instead',
+        'Confirm the rate with management, because Booking.com rates are higher',
+        'Give a discount to match WhatsApp bookings',
+        'Nothing, the rate never matters',
+      ],
+      correctIndex: 1,
+      explanation: 'Booking.com rates are higher, so the rate is always confirmed with management.',
     },
     {
       id: 'confirm-details',

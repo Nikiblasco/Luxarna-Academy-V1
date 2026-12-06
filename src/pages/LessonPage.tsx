@@ -3,6 +3,8 @@ import { ArrowLeft } from 'lucide-react'
 import clsx from 'clsx'
 import { vibrate } from '../lib/haptics'
 import { lessonPath, modulePath } from '../lib/paths'
+import { recordLessonFinished } from '../lib/inbox'
+import { useAuth } from '../state/authContext'
 import { lessonKey } from '../state/learnerContext'
 import { useModuleRoute } from '../state/useModuleRoute'
 import LessonDeck from '../components/lesson/LessonDeck'
@@ -12,6 +14,7 @@ export default function LessonPage() {
   const { mod, status, learner, markLessonRead } = useModuleRoute()
   const { lessonId = '' } = useParams()
   const navigate = useNavigate()
+  const { profile } = useAuth()
 
   const index = mod ? mod.lessons.findIndex((l) => l.id === lessonId) : -1
   if (!mod || index === -1) return <NotFoundPage />
@@ -25,6 +28,8 @@ export default function LessonPage() {
   const alreadyRead = isRead(lesson.id)
 
   const finish = () => {
+    // Clears this lesson from the inbox if it was new or updated.
+    if (profile) recordLessonFinished(profile.id, mod.id, lesson.id)
     if (!alreadyRead) {
       markLessonRead(mod.id, lesson.id)
       vibrate(15)

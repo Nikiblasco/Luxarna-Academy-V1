@@ -65,7 +65,15 @@ export const CAST = {
     facialHair: 'goatee1',
     staff: true,
   },
-    server: { label: 'Server', head: 'dreads1', skin: 'a26d3d', clothing: UNIFORM, staff: true },
+  houseman: {
+    label: 'Housekeeper',
+    head: 'short3',
+    skin: '5c3a22',
+    clothing: UNIFORM,
+    facialHair: 'chin',
+    staff: true,
+  },
+  server: { label: 'Server', head: 'dreads1', skin: 'a26d3d', clothing: UNIFORM, staff: true },
   // Guests
   guestMan: { label: 'Guest', head: 'short2', skin: '8d5524', clothing: '2c3e5a' },
   guestWoman: { label: 'Guest', head: 'twists', skin: '694d3d', clothing: '1f7a86' },

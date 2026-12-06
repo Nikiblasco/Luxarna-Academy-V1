@@ -1,21 +1,23 @@
-import { House, Search, UserRound, Users, type LucideIcon } from 'lucide-react'
+import { House, Inbox, UserRound, Users, type LucideIcon } from 'lucide-react'
 
 export type NavItem = {
   to: string
   label: string
   icon: LucideIcon
+  /** Shows the count of new training on this item. */
+  badge?: 'inbox'
 }
 
 const STAFF_ITEMS: NavItem[] = [
   { to: '/', label: 'Home', icon: House },
-  { to: '/search', label: 'Search', icon: Search },
+  { to: '/inbox', label: 'Inbox', icon: Inbox, badge: 'inbox' },
   { to: '/profile', label: 'Profile', icon: UserRound },
 ]
 
 const ADMIN_ITEMS: NavItem[] = [
   { to: '/', label: 'Home', icon: House },
   { to: '/staff', label: 'Staff', icon: Users },
-  { to: '/search', label: 'Search', icon: Search },
+  { to: '/inbox', label: 'Inbox', icon: Inbox, badge: 'inbox' },
   { to: '/profile', label: 'Profile', icon: UserRound },
 ]
 

@@ -6,6 +6,7 @@ import { useAuth } from '../state/authContext'
 import { useLearner, type SyncStatus } from '../state/learnerContext'
 import { useVoiceGuide } from '../state/useVoiceGuide'
 import { focusRing, secondaryButton } from '../lib/ui'
+import { InstallAppCard } from '../components/InstallApp'
 
 const outlineButton = clsx(
   'inline-flex min-h-11 items-center rounded-full border-2 border-oxblood/20 px-5 font-bold text-oxblood transition active:scale-[0.97]',
@@ -153,6 +154,8 @@ export default function ProfilePage() {
           </p>
         )}
       </div>
+
+      <InstallAppCard />
 
       <button type="button" onClick={() => void signOut()} className={clsx(secondaryButton, 'mt-8')}>
         Log out

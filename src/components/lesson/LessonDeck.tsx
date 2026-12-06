@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent } from 'react'
-import { Check, ChevronLeft, ChevronRight, Volume2 } from 'lucide-react'
+import { Check, ChevronLeft, ChevronRight, Pause, Play, Volume2 } from 'lucide-react'
 import clsx from 'clsx'
 import type { Block, Lesson } from '../../content/schema'
 import type { VoiceCue } from '../../content/voiceGuide'
-import { stopSpeaking } from '../../lib/voice'
+import { pauseSpeaking, resumeSpeaking, stopSpeaking, useSpeechStatus } from '../../lib/voice'
 import { endSpeech, slideSpeech } from '../../lib/slideSpeech'
 import { useVoiceGuide } from '../../state/useVoiceGuide'
 import LessonBlock from './LessonBlock'
@@ -21,6 +21,11 @@ type Props = {
 
 const focusRing = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-oxblood'
 const SWIPE_DISTANCE = 60
+
+/** Practice situations draw their own card and read themselves aloud. */
+const SELF_READING: Block['type'][] = ['scenario', 'branching', 'order', 'spot']
+/** Pictures draw their own (sometimes glowing) card, but the deck still reads them. */
+const OWN_CARD: Block['type'][] = [...SELF_READING, 'picture']
 
 /** The instruction that belongs to a slide, if any. */
 function slideCue(slide: Slide): VoiceCue | null {
@@ -51,13 +56,13 @@ export default function LessonDeck({ lesson, nextTitle, finishLabel, onFinish }:
   const pointerStart = useRef<{ x: number; y: number } | null>(null)
   const voice = useVoiceGuide()
   const { readQuestion } = voice
+  const speech = useSpeechStatus()
 
   const slide = slides[index]
   const isLast = index === slides.length - 1
   const cue = slideCue(slide)
-  // The practice situation already draws its own card and reads itself aloud.
-    const ownCard =
-    slide.kind === 'block' && ['scenario', 'branching', 'order', 'spot'].includes(slide.block.type)
+  const selfReading = slide.kind === 'block' && SELF_READING.includes(slide.block.type)
+  const ownCard = slide.kind === 'block' && OWN_CARD.includes(slide.block.type)
 
   // What the voice reads on this slide: the lesson title first, then the slide itself.
   const spoken = useMemo(() => {
@@ -70,6 +75,7 @@ export default function LessonDeck({ lesson, nextTitle, finishLabel, onFinish }:
     (delta: 1 | -1) => {
       const target = index + delta
       if (target < 0 || target >= slides.length) return
+      stopSpeaking() // a paused reading belongs to the old slide
       setDirection(delta > 0 ? 'next' : 'back')
       setIndex(target)
       window.scrollTo({ top: 0 })
@@ -79,9 +85,9 @@ export default function LessonDeck({ lesson, nextTitle, finishLabel, onFinish }:
 
   // Each slide is read aloud, after its instruction the first time this person meets that kind of slide.
   useEffect(() => {
-    if (ownCard) return
+    if (selfReading) return
     readQuestion(JSON.parse(speechKey) as string[], [index === 0 ? 'lessonStart' : null, cue])
-  }, [index, cue, ownCard, speechKey, readQuestion])
+  }, [index, cue, selfReading, speechKey, readQuestion])
 
   // Stop talking when the learner leaves the lesson.
   useEffect(() => stopSpeaking, [])
@@ -166,20 +172,31 @@ export default function LessonDeck({ lesson, nextTitle, finishLabel, onFinish }:
           ))}
         </div>
 
-        {voice.supported && voice.enabled && !ownCard && (voice.readQuestions || cue) && (
+        {voice.supported && voice.enabled && (speech !== 'idle' || (!selfReading && (voice.readQuestions || cue))) && (
           <button
             type="button"
             onClick={() => {
-              if (voice.readQuestions) readQuestion(spoken)
+              if (speech === 'speaking') pauseSpeaking()
+              else if (speech === 'paused') resumeSpeaking()
+              else if (voice.readQuestions) readQuestion(spoken)
               else if (cue) voice.say(cue)
             }}
-            aria-label="Read this slide aloud"
+            aria-label={
+              speech === 'speaking' ? 'Pause the voice' : speech === 'paused' ? 'Carry on reading' : 'Read this slide aloud'
+            }
             className={clsx(
-              'grid size-12 shrink-0 place-items-center rounded-full border-2 border-oxblood/20 text-oxblood transition active:scale-95',
+              'grid size-12 shrink-0 place-items-center rounded-full border-2 transition active:scale-95',
+              speech === 'paused' ? 'gold-foil border-transparent text-oxblood-deep' : 'border-oxblood/20 text-oxblood',
               focusRing,
             )}
           >
-            <Volume2 aria-hidden className="size-5" />
+            {speech === 'speaking' ? (
+              <Pause aria-hidden className="size-5" />
+            ) : speech === 'paused' ? (
+              <Play aria-hidden className="size-5" />
+            ) : (
+              <Volume2 aria-hidden className="size-5" />
+            )}
           </button>
         )}
 

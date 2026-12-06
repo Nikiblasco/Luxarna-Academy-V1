@@ -4,7 +4,8 @@ import roomInspection from '../situations/hk-room-inspection'
 
 /**
  * DRAFT written by Claude. Management to review.
- * CLIENT: room cleaning times, cart contents, amenities per room type, Do Not Disturb rule.
+ * Updated with management's changes: preparation list, amenities per room, open door, wall tiles, no room safe.
+ * CLIENT: room cleaning times and the Do Not Disturb rule still to confirm.
  */
 export default {
   id: 'hk-room-cleaning',
@@ -24,20 +25,28 @@ export default {
         },
         {
           type: 'checklist',
-          title: 'Your cart, before every shift',
+          title: 'Prepare the following items when you want to clean a used room',
           items: [
-            'Clean bed linen and towels for every room on your list',
-            'Guest amenities: soap, shampoo, toilet paper, water',
-            'Cleaning products, all in labelled bottles',
-            'Coloured cloths, gloves and bin bags',
-            'Your room list for today',
+            'Linen: clean bedsheets, duvets, pillowcases, bed runners and throw pillows',
+            'Guest amenities: soap, shampoo (if provided), toilet paper and complimentary water (if the room is eligible)',
+            'Cleaning kit: a clean mop and bucket, a spray bottle of vinegar mix, bleach and detergent, a scrubbing brush, hand gloves, cleaning cloths for wiping surfaces, bin bags and air freshener',
           ],
         },
         {
-          type: 'callout',
-          tone: 'important',
-          title: 'For management to complete',
-          text: 'What goes on the cart, which amenities each room type gets, and the times rooms must be ready by.',
+          type: 'table',
+          title: 'Allocation of amenities',
+          columns: ['Room number', 'Amenities'],
+          rows: [
+            ['103', '1 large towel, 1 toilet paper and 1 guest soap'],
+            [
+              '101, 102, 201, 202, 203 and 205',
+              '1 large towel, 1 small towel, 1 bottled water, 1 toilet paper and 1 guest soap',
+            ],
+            [
+              '204 and 206',
+              '1 large towel, 2 small towels, 1 bottled water, 1 toilet paper, 1 guest soap and a tea set',
+            ],
+          ],
         },
         {
           type: 'steps',
@@ -66,10 +75,10 @@ export default {
           type: 'steps',
           title: 'Room cleaning, step by step',
           steps: [
-            'Open the curtains and windows to let in light and air.',
+            'Open the curtains and windows to let in light and air. (Do not forget to make sure the door is wide open while cleaning.)',
             'Strip the bed and put the dirty linen straight into your linen bag.',
             'Empty the bins and remove rubbish and used cups.',
-            'Dust from top to bottom: high shelves first, then surfaces, then skirting.',
+            'Dust from top to bottom: high shelves first, then surfaces, then wall tiles.',
             'Clean the bathroom.',
             'Make the bed with fresh linen.',
             'Restock amenities, towels and water.',
@@ -78,10 +87,12 @@ export default {
           ],
         },
         {
-          type: 'callout',
-          tone: 'tip',
+          type: 'picture',
           title: 'The final check',
           text: 'Stand in the doorway and look at the room like a guest seeing it for the first time. Check the mirror, the pillows, under the bed and the bathroom floor.',
+          glow: true,
+          // The housekeeper stands in the doorway on the right, proud of a finished room.
+          scene: { place: 'guestRoom', staff: 'houseman', staffMood: 'happy', staffAt: [515, 170, 210] },
         },
         {
           type: 'scenario',
@@ -136,7 +147,6 @@ export default {
           title: 'Extra checks in a check-out room',
           items: [
             'Look under the bed, in drawers and in the wardrobe for left items',
-            'Check the safe is open and empty',
             'Report anything broken, stained or missing',
             'Hand any left items to your supervisor as lost property',
           ],
@@ -198,13 +208,13 @@ export default {
       id: 'checkout-extra',
       prompt: 'Which extra check do you do in a check-out room?',
       options: [
-        'Check the safe is open and empty, and look for items left behind',
+        'Look under the bed, in the drawers and in the wardrobe for items left behind',
         'Call the guest to ask how their stay was',
         'Take any food left behind for the staff room',
         'Leave the windows open overnight',
       ],
       correctIndex: 0,
-      explanation: 'Guests often leave things in the safe, drawers and wardrobe. Anything found goes to your supervisor as lost property.',
+      explanation: 'Guests often leave things under the bed, in drawers and in the wardrobe. Anything found goes to your supervisor as lost property.',
     },
   ],
 } satisfies ModuleInput

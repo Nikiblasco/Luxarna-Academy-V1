@@ -24,7 +24,14 @@ export function slideSpeech(block: Block): string[] {
       ]
     case 'doDont':
       return ['Do.', ...block.do.map(sentence), "Don't.", ...block.dont.map(sentence)]
-            case 'scenario':
+    case 'table':
+      return [
+        ...(block.title ? [sentence(block.title)] : []),
+        ...block.rows.map((row) => row.map((cell, i) => `${block.columns[i]}: ${sentence(cell)}`).join(' ')),
+      ]
+    case 'picture':
+      return [...(block.title ? [sentence(block.title)] : []), ...(block.text ? [block.text] : [])]
+    case 'scenario':
     case 'branching':
     case 'order':
     case 'spot':

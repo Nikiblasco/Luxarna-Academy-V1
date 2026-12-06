@@ -17,9 +17,13 @@ export type SceneSpec = {
   /** The staff member, standing behind the counter. */
   staff?: CastId
   staffMood?: Mood
+  /** Override where the staff member stands: [x, y, size]. */
+  staffAt?: [number, number, number]
   /** The guest or visitor, in the foreground. */
   guest?: CastId
   guestMood?: Mood
+  /** Override where the guest stands: [x, y, size]. */
+  guestAt?: [number, number, number]
 }
 
 type Props = {
@@ -54,8 +58,8 @@ const PLACE_COMPONENTS: Record<PlaceId, { Back: () => ReactElement; Front?: () =
 export default function Scene({ scene, say, speaker = 'guest', className }: Props) {
   const layout = LAYOUT[scene.place]
   const { Back, Front } = PLACE_COMPONENTS[scene.place]
-  const [sx, sy, ss] = layout.staff
-  const [gx, gy, gs] = layout.guest
+  const [sx, sy, ss] = scene.staffAt ?? layout.staff
+  const [gx, gy, gs] = scene.guestAt ?? layout.guest
   const who = speaker === 'guest' ? scene.guest : scene.staff
 
   return (

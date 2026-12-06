@@ -15,6 +15,7 @@ import receptionRequests from './receptionist/calls-requests-complaints'
 import hkRoomCleaning from './housekeeping/room-cleaning'
 import hkBathroomsLinen from './housekeeping/bathrooms-linen'
 import hkGuestProperty from './housekeeping/guest-property-reporting'
+import hkLaundry from './housekeeping/laundry'
 
 import barRunning from './bartender/running-the-bar'
 import barResponsible from './bartender/responsible-service'
@@ -43,7 +44,7 @@ export type TrackModule = Module & { trackId: TrackId }
 const RAW_TRACKS: Record<TrackId, unknown[]> = {
   core: [whoWeAre, guestPromise, employeeStandards, escalation, healthSafety],
   receptionist: [receptionWelcome, receptionCheckout, receptionRequests],
-  housekeeping: [hkRoomCleaning, hkBathroomsLinen, hkGuestProperty],
+  housekeeping: [hkRoomCleaning, hkBathroomsLinen, hkGuestProperty, hkLaundry],
   bartender: [barRunning, barResponsible, barPaymentsStock],
   cook: [kitchenHygiene, kitchenFoodSafety, kitchenSafety],
   security: [securityGatePatrols, securityIncidents, securityEmergencies],

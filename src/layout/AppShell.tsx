@@ -1,8 +1,12 @@
+import { lazy, Suspense } from 'react'
 import { NavLink, Outlet, ScrollRestoration } from 'react-router'
 import clsx from 'clsx'
 import { navItemsFor } from './navItems'
 import { useAuth } from '../state/authContext'
 import { useOnlineStatus } from '../state/useOnlineStatus'
+
+// Loaded separately, so the training content isn't part of the first download.
+const InboxBadge = lazy(() => import('./InboxBadge'))
 
 const focusRing =
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-light'
@@ -26,7 +30,7 @@ export default function AppShell() {
           LA
         </p>
 
-        {navItems.map(({ to, label, icon: Icon }) => (
+        {navItems.map(({ to, label, icon: Icon, badge }) => (
           <NavLink
             key={to}
             to={to}
@@ -44,7 +48,14 @@ export default function AppShell() {
           >
             {({ isActive }) => (
               <>
-                <Icon aria-hidden className="size-6 shrink-0" strokeWidth={isActive ? 2.25 : 1.75} />
+                <span className="relative shrink-0">
+                  <Icon aria-hidden className="size-6" strokeWidth={isActive ? 2.25 : 1.75} />
+                  {badge === 'inbox' && (
+                    <Suspense fallback={null}>
+                      <InboxBadge />
+                    </Suspense>
+                  )}
+                </span>
                 <span className="text-xs lg:text-base">{label}</span>
               </>
             )}
@@ -81,8 +92,8 @@ export default function AppShell() {
         aria-label="Main"
         className="lacquer fixed inset-x-0 bottom-0 z-40 pb-[env(safe-area-inset-bottom)] md:hidden"
       >
-           <ul className={navItems.length === 4 ? 'grid grid-cols-4' : 'grid grid-cols-3'}>
-         {navItems.map(({ to, label, icon: Icon }) => (
+        <ul className={navItems.length === 4 ? 'grid grid-cols-4' : 'grid grid-cols-3'}>
+          {navItems.map(({ to, label, icon: Icon, badge }) => (
             <li key={to}>
               <NavLink
                 to={to}
@@ -100,7 +111,14 @@ export default function AppShell() {
                     {isActive && (
                       <span aria-hidden className="gold-foil absolute top-0 h-1 w-10 rounded-b-full" />
                     )}
-                    <Icon aria-hidden className="size-6" strokeWidth={isActive ? 2.25 : 1.75} />
+                    <span className="relative">
+                      <Icon aria-hidden className="size-6" strokeWidth={isActive ? 2.25 : 1.75} />
+                      {badge === 'inbox' && (
+                        <Suspense fallback={null}>
+                          <InboxBadge />
+                        </Suspense>
+                      )}
+                    </span>
                     <span className="text-xs">{label}</span>
                   </>
                 )}
