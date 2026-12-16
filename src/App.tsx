@@ -89,7 +89,15 @@ export default function App() {
     needRefresh: [needRefresh],
     offlineReady: [offlineReady],
     updateServiceWorker,
-  } = useRegisterSW({
+   } = useRegisterSW({
+    // While the app stays open, check for a new version every hour
+    onRegisteredSW(_swUrl, registration) {
+      if (!registration) return
+      setInterval(() => {
+        if (registration.installing || !navigator.onLine) return
+        void registration.update()
+      }, 60 * 60 * 1000)
+    },
     onNeedRefresh: () => {},
     onOfflineReady: () => {},
   })
