@@ -1,5 +1,5 @@
 import { Link } from 'react-router'
-import { BookOpen, CheckCircle2, Inbox, Sparkles } from 'lucide-react'
+import { BookOpen, CheckCircle2, Film, Inbox, Sparkles } from 'lucide-react'
 import clsx from 'clsx'
 import { focusRing } from '../lib/ui'
 import { useInbox, type InboxItem } from '../lib/inbox'
@@ -12,6 +12,7 @@ function formatDate(date: string): string {
 
 function kindLabel(item: InboxItem): string {
   if (item.kind === 'module') return 'New module'
+  if (item.kind === 'video') return item.change === 'updated' ? 'Updated video' : 'New video'
   return item.change === 'new' ? 'New lesson' : 'Updated lesson'
 }
 
@@ -78,7 +79,15 @@ export default function InboxPage() {
 }
 
 function InboxCard({ item }: { item: InboxItem }) {
-  const Icon = item.done ? CheckCircle2 : item.kind === 'module' ? Sparkles : BookOpen
+  const Icon = item.done
+    ? CheckCircle2
+    : item.kind === 'module'
+      ? Sparkles
+      : item.kind === 'video'
+        ? Film
+        : BookOpen
+  const action =
+    item.kind === 'module' ? 'Start the module' : item.kind === 'video' ? 'Watch the video' : 'Open the lesson'
 
   return (
     <li>
@@ -110,7 +119,7 @@ function InboxCard({ item }: { item: InboxItem }) {
           </p>
           {!item.done && (
             <span className="lacquer mt-4 inline-flex min-h-11 items-center rounded-full px-5 font-bold text-gold-light">
-              {item.kind === 'module' ? 'Start the module' : 'Open the lesson'}
+              {action}
             </span>
           )}
         </div>

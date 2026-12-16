@@ -1,8 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState, type SyntheticEvent } from 'react'
 import { Link } from 'react-router'
 import { Film, Play } from 'lucide-react'
+import { recordVideoWatched } from '../../lib/inbox'
 import { captionsFileName, fileVersion, versionedUrl, videoFileName } from '../../lib/videos'
 import { stopSpeaking } from '../../lib/voice'
+import { useAuth } from '../../state/authContext'
 
 type Found = { moduleId: string; video: string | null; captions: string | null }
 
@@ -12,6 +14,21 @@ type Found = { moduleId: string; video: string | null; captions: string | null }
  */
 export default function ModuleVideo({ moduleId, isAdmin }: { moduleId: string; isAdmin: boolean }) {
   const [found, setFound] = useState<Found | null>(null)
+  const { profile } = useAuth()
+  // Watching past 90% counts, so the inbox clears even if they stop before the end card.
+  // Recorded once per visit. It holds the module id, because moving to the next module reuses this player.
+  const recorded = useRef<string | null>(null)
+
+  function markWatched() {
+    if (recorded.current === moduleId || !profile) return
+    recorded.current = moduleId
+    recordVideoWatched(profile.id, moduleId)
+  }
+
+  function onTimeUpdate(event: SyntheticEvent<HTMLVideoElement>) {
+    const { currentTime, duration } = event.currentTarget
+    if (duration > 0 && currentTime / duration >= 0.9) markWatched()
+  }
 
   useEffect(() => {
     let cancelled = false
@@ -66,6 +83,8 @@ export default function ModuleVideo({ moduleId, isAdmin }: { moduleId: string; i
         preload="metadata"
         crossOrigin="anonymous"
         onPlay={stopSpeaking}
+        onTimeUpdate={onTimeUpdate}
+        onEnded={markWatched}
         className="mt-4 aspect-video w-full rounded-2xl bg-ink"
         src={versionedUrl(videoFileName(moduleId), current.video)}
       >

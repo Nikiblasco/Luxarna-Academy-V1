@@ -7,6 +7,8 @@ import type { TrackId } from '../types/academy'
  * - A new MODULE (leave out lessonId) shows to staff who had already finished the rest of that floor.
  * - A new or updated LESSON shows to staff who had already passed that module.
  *   Everyone else meets it on their normal way through, so their inbox stays clear.
+ * - A new or replaced VIDEO (video: true, no lessonId) shows to staff who have reached that module (current or done),
+ *   and clears once they watch it to the end.
  *
  * Ids must never be reused. Date is the day it went live (YYYY-MM-DD).
  */
@@ -16,12 +18,23 @@ export type ContentUpdate = {
   trackId: TrackId
   moduleId: string
   lessonId?: string
+  video?: true
   change: 'new' | 'updated'
   title: string
   message: string
 }
 
 export const UPDATES: ContentUpdate[] = [
+  {
+    id: '2026-12-15-rec-welcome-video',
+    date: '2026-12-15',
+    trackId: 'receptionist',
+    moduleId: 'reception-welcome',
+    video: true,
+    change: 'new',
+    title: 'New video: Checking a guest in',
+    message: 'Watch the two-minute video at the top of Module 1 to see all nine check-in steps.',
+  },
   {
     id: '2026-12-06-hk-laundry',
     date: '2026-12-06',

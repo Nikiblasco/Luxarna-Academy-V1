@@ -10,36 +10,50 @@ import type { Learner } from '../types/academy'
 /**
  * The staff inbox: new and updated training (from content/updates.ts) that this person still needs to do.
  * When each lesson was last finished is remembered on this phone, so an updated lesson clears
- * once it has been read again after the update.
+ * once it has been read again after the update. When each module's video was last watched is
+ * remembered the same way, so a new or replaced video clears once it has been watched.
  */
 
 /** "moduleId/lessonId" → when it was last finished (ISO date-time). */
 type Finished = Record<string, string>
+/** moduleId → when its video was last watched to the end (ISO date-time). */
+type Watched = Record<string, string>
 
 const storageKey = (userId: string) => `luxarna.lessonsFinished.${userId}`
+const videoStorageKey = (userId: string) => `luxarna.videosWatched.${userId}`
 let version = 0
 const listeners = new Set<() => void>()
 
-function readFinished(userId: string): Finished {
+function readStore(key: string): Record<string, string> {
   try {
-    const parsed: unknown = JSON.parse(localStorage.getItem(storageKey(userId)) ?? '{}')
-    return parsed && typeof parsed === 'object' ? (parsed as Finished) : {}
+    const parsed: unknown = JSON.parse(localStorage.getItem(key) ?? '{}')
+    return parsed && typeof parsed === 'object' ? (parsed as Record<string, string>) : {}
   } catch {
     return {}
   }
 }
 
-/** Called when a lesson's last slide is finished. */
-export function recordLessonFinished(userId: string, moduleId: string, lessonId: string): void {
-  const finished = readFinished(userId)
-  finished[lessonKey(moduleId, lessonId)] = new Date().toISOString()
+/** Saves one timestamp in a store, then tells the inbox to look again. */
+function stamp(key: string, entry: string): void {
+  const store = readStore(key)
+  store[entry] = new Date().toISOString()
   try {
-    localStorage.setItem(storageKey(userId), JSON.stringify(finished))
+    localStorage.setItem(key, JSON.stringify(store))
   } catch {
     // Storage blocked: the inbox item will just stay until the next time.
   }
   version++
   listeners.forEach((listener) => listener())
+}
+
+/** Called when a lesson's last slide is finished. */
+export function recordLessonFinished(userId: string, moduleId: string, lessonId: string): void {
+  stamp(storageKey(userId), lessonKey(moduleId, lessonId))
+}
+
+/** Called when a module's video has been watched to the end (or nearly). */
+export function recordVideoWatched(userId: string, moduleId: string): void {
+  stamp(videoStorageKey(userId), moduleId)
 }
 
 function subscribe(listener: () => void) {
@@ -50,7 +64,7 @@ function subscribe(listener: () => void) {
 }
 
 export type InboxItem = ContentUpdate & {
-  kind: 'module' | 'lesson'
+  kind: 'module' | 'lesson' | 'video'
   moduleNumber: number
   moduleTitle: string
   lessonTitle?: string
@@ -59,7 +73,7 @@ export type InboxItem = ContentUpdate & {
   done: boolean
 }
 
-export function buildInbox(learner: Learner, finished: Finished): InboxItem[] {
+export function buildInbox(learner: Learner, finished: Finished, watched: Watched): InboxItem[] {
   const items: InboxItem[] = []
 
   for (const update of UPDATES) {
@@ -71,7 +85,17 @@ export function buildInbox(learner: Learner, finished: Finished): InboxItem[] {
     const status = statuses.find((m) => m.id === mod.id)?.status ?? 'locked'
     const base = { ...update, moduleNumber: mod.number, moduleTitle: mod.title }
 
-    if (update.lessonId) {
+    if (update.video) {
+      // A video is news to anyone who has reached the module, since it sits at the top of the module page.
+      if (!learner.isAdmin && status === 'locked') continue
+      const at = watched[mod.id]
+      items.push({
+        ...base,
+        kind: 'video',
+        to: modulePath(update.trackId, mod.id),
+        done: Boolean(at && at >= update.date),
+      })
+    } else if (update.lessonId) {
       const lesson = mod.lessons.find((l) => l.id === update.lessonId)
       if (!lesson) continue
       // Only news to people who had already passed the module.
@@ -100,7 +124,8 @@ export function useInbox() {
   const { learner } = useLearner()
   const { profile } = useAuth()
   useSyncExternalStore(subscribe, () => version)
-  const items = buildInbox(learner, readFinished(profile?.id ?? 'unknown'))
+  const userId = profile?.id ?? 'unknown'
+  const items = buildInbox(learner, readStore(storageKey(userId)), readStore(videoStorageKey(userId)))
   // Admins see every update as a record, so they get no "new" count.
   const unread = learner.isAdmin ? 0 : items.filter((item) => !item.done).length
   return { items, unread }
